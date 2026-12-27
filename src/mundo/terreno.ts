@@ -4,7 +4,7 @@ import { Malla, matiz, type V3 } from './malla';
 
 /** Colores del suelo por tipo de zona (OSM). Lo que no tiene zona es tierra seca. */
 const SUELO: Record<string, string> = {
-  tierra: '#b59a72',
+  tierra: '#7f9456',
   cultivo: '#cdb27a',
   matorral: '#9a9466',
   bosque: '#5e7442',
@@ -98,6 +98,7 @@ export function mallaCasco(d: Datos, salas: [number, number][][] = []): Malla {
       for (const k of ks) { rr += oc[k * 3]; gg += oc[k * 3 + 1]; bb += oc[k * 3 + 2]; }
       foto.setRGB(rr / ks.length / 255, gg / ks.length / 255, bb / ks.length / 255, SRGBColorSpace);
       foto.getHSL(hsl);
+      if (q?.t !== 'agua' && hsl.s > 0.08 && hsl.h > 0.25 && hsl.h < 0.58) hsl.h = 0.27; // la foto tira a azul: verde de prado
       foto.setHSL(hsl.h, Math.min(1, hsl.s * 1.35), hsl.l * 0.97); // un punto más vivo que la foto
       if (q?.t === 'cultivo') {
         // La ortofoto es de verano (todo segado), pero lo normal es verlos sembrados de trigo o
@@ -140,7 +141,7 @@ export function mallaCasco(d: Datos, salas: [number, number][][] = []): Malla {
   for (let k = 0; k < borde.length; k++) {
     const a = borde[k], b = borde[(k + 1) % borde.length];
     const fuera: V3 = [(a[0] + b[0]) / 2 - cx, 0, (a[2] + b[2]) / 2 - cz];
-    m.quad(a, b, [b[0], b[1] - 12, b[2]], [a[0], a[1] - 12, a[2]], '#a08a68', fuera);
+    m.quad(a, b, [b[0], b[1] - 12, b[2]], [a[0], a[1] - 12, a[2]], '#6f7f4c', fuera);
   }
   return m;
 }
@@ -158,8 +159,8 @@ export function mallaEntorno(d: Datos): Malla {
     if (enCasco(p)) p[1] -= 4; // por debajo del casco, que es el que se ve
     return p;
   };
-  const CAMPOS = ['#cfb47c', '#c4a873', '#d6bf8d', '#b9a070', '#c8b486', '#a99a6c'];
-  const MONTE = new Color('#7f7d56');
+  const CAMPOS = ['#7f9f52', '#759649', '#8aa85c', '#6c8c45', '#86a158', '#7a9450'];
+  const MONTE = new Color('#46613a');
   const color = (a: V3, b: V3, e: V3) => {
     const x = (a[0] + b[0] + e[0]) / 3, z = (a[2] + b[2] + e[2]) / 3;
     const parcela = azar(Math.floor(x / 210) * 977 + Math.floor(z / 190));
