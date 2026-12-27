@@ -587,7 +587,7 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
         else if (t === 'G') porton(m, P, s, gs, medida(i, Math.min(f.gw ?? (f.m === 'b' ? 3.6 : 2.6), w)), Math.min(f.gh ?? (f.m === 'b' ? 3.6 : 2.7), ale - gs - 0.5), c.porton, f.po === 'metal' || f.m === 'b');
         else if (t === 'V' || t === 'R' || t === 'B') ventana(m, P, s, gs + 1.0, gs + 2.2, medida(i, Math.min(0.85, w)), c, { reja: t === 'R' || (!!f.rj && hueco < 2), persiana: true, alfeizar: true });
         else if (t === 'v') ventana(m, P, s, gs + 1.7, gs + 2.3, medida(i, Math.min(0.55, w)), c, { persiana: false, alfeizar: false });
-        else if (t === 'M') mirador_(m, P, s, gs + 0.6, c);
+        else if (t === 'M') mirador_(m, P, s, gs + 0.6, c, medida(i, 1.8));
         return;
       }
       const y = yB + (k - 1) * hq;
@@ -602,7 +602,7 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
         const bw = medida(i, Math.min(0.95, w));
         ventana(m, P, s, y + 0.1, y + 2.1 * fk, bw, c, { persiana: true, alfeizar: true });
         antepecho(m, P, s, bw, y + 0.1);
-      } else if (t === 'M' && hq >= 2.3) mirador_(m, P, s, y, c);
+      } else if (t === 'M' && hq >= 2.3) mirador_(m, P, s, y, c, medida(i, 1.8));
       else if (t === 'v') ventana(m, P, s, y + 0.9 * fk, y + 1.5 * fk, medida(i, Math.min(0.6, w)), c, { persiana: false, alfeizar: false });
       else if (t !== '_') ventana(m, P, s, y + 0.75 * fk, y + 2.05 * fk, medida(i, Math.min(0.85, w)), c, { reja: t === 'R', persiana: true, alfeizar: true });
     });
@@ -866,14 +866,15 @@ function galeria(m: Malla, P: Pared, y: number, hq: number, c: Ctx) {
 }
 
 /** Mirador acristalado sobre una losa. */
-function mirador_(m: Malla, P: Pared, s: number, y: number, c: Ctx) {
-  const w = 1.8, d = 0.6, h = 2.25;
+function mirador_(m: Malla, P: Pared, s: number, y: number, c: Ctx, w = 1.8) {
+  // `mc` en la ficha: color del mirador (si no, blanco); los anchos llevan más cristales
+  const d = 0.6, h = 2.25, n = Math.max(3, Math.round(w / 0.8)), base = c.f.mc ?? LOSA, cuerpo = c.f.mc ?? (c.f.mp ? SILLAR_CLARO : ENCALADO);
   if (s - w / 2 < 0.2 || s + w / 2 > P.L - 0.2) return;
   ocupa(s - w / 2 - 0.1, s + w / 2 + 0.1, y - 0.2, y + h + 0.15);
-  P.caja(m, s - w / 2 - 0.1, s + w / 2 + 0.1, y - 0.2, y, 0, d + 0.1, LOSA);
-  P.caja(m, s - w / 2, s + w / 2, y, y + h, 0, d, c.f.mp ? SILLAR_CLARO : ENCALADO, false);
-  for (let i = 0; i < 3; i++) {
-    const a = s - w / 2 + 0.08 + (i * (w - 0.16)) / 3, b = a + (w - 0.16) / 3 - 0.06;
+  P.caja(m, s - w / 2 - 0.1, s + w / 2 + 0.1, y - 0.2, y, 0, d + 0.1, base);
+  P.caja(m, s - w / 2, s + w / 2, y, y + h, 0, d, cuerpo, false);
+  for (let i = 0; i < n; i++) {
+    const a = s - w / 2 + 0.08 + (i * (w - 0.16)) / n, b = a + (w - 0.16) / n - 0.06;
     if (c.f.mp) P.plano(m, a - 0.04, b + 0.04, y + 0.81, y + h - 0.08, d + 0.005, c.carp); // marco de madera
     P.plano(m, a, b, y + 0.85, y + h - 0.12, d + 0.01, CRISTAL);
   }

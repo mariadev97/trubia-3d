@@ -37,6 +37,26 @@
    "shop=florist",
    37.5,
    -1.5
+  ],
+  [
+   "Casa Pepito",
+   "amenity=restaurant",
+   43.8,
+   -7.0
+  ],
+  [
+   "El Vasco",
+   "amenity=cafe",
+   149.2,
+   -127.0
   ]
- ]
+ ],
+ "sin_tapias": true,
+ "anchos": {
+  "Calle Suárez Inclán": 9
+ },
+ "plantas": {
+  "9539020TP5093N_part2": 3,
+  "9539008TP5093N_part1": 4
+ }
 }

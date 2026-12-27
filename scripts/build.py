@@ -1274,6 +1274,7 @@ def main():
                 ancho, fuente = ancho_fachadas(geo, idx, defecto)
             else:
                 ancho, fuente = defecto, 'tipo'
+            ancho = RETOQUES.get('anchos', {}).get(t.get('name'), ancho)
             c = {'id': e['id'], 'tipo': hw, 'ancho': r1(ancho), 'anchoFuente': fuente,
                  'p': [r1(v) for q in pts for v in (q[0], altura(*q), q[1])]}
             if t.get('name'):
@@ -1343,7 +1344,7 @@ def main():
     cer_tapias, cer_mallas = cerramientos(proy, edificios, tap, zonas)
     print(f"Cerramientos: {len(cer_tapias)} tapias ({sum(math.dist(t[k:k + 2], t[k + 2:k + 4]) for t in cer_tapias for k in range(0, len(t) - 2, 2)):.0f} m), "
           f"{len(cer_mallas)} vallas de malla ({sum(math.dist(t[k:k + 2], t[k + 2:k + 4]) for t in cer_mallas for k in range(0, len(t) - 2, 2)):.0f} m)")
-    tap += cer_tapias
+    tap = [] if RETOQUES.get('sin_tapias') else tap + cer_tapias
     tap, tipos_tapia = retocar_cerramientos(tap, cer_mallas)
     print(f"Tapias: {len(tap)} tramos, {sum(math.dist(t[k:k + 2], t[k + 2:k + 4]) for t in tap for k in range(0, len(t) - 2, 2)):.0f} m")
 

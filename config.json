@@ -1,7 +1,7 @@
 {
   "nombre": "Trubia",
   "sitio": "Asturias",
-  "piedra": 0.35,
+  "piedra": 0.05,
   "casco": {
     "sur": 43.34113,
     "norte": 43.35194,

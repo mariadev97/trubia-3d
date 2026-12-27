@@ -23,6 +23,7 @@ export type Fachada = {
   /** ancho y alto del portón (G) cuando es más grande que el de una casa (naves, cocheras) */ gw?: number; gh?: number;
   /** color de las persianas, de la faja entre pisos y de la planta baja, si son distintos */ pr?: string; im?: string; cb?: string;
   /** color de la puerta y del portón, si no son como las ventanas */ kp?: string; kg?: string;
+  /** color del mirador, si no es blanco */ mc?: string;
   /** composición de otras paredes que no son la principal */ otras?: { frente: number[]; h: string }[];
 };
 export type Calle = { id: number; tipo: string; nombre?: string; ancho: number; firme?: string; p: number[] };
@@ -58,9 +59,10 @@ export type TipoTapia = {
   porton?: 'no' | 'madera' | 'verde' | 'gris' | 'arco'; porton_en?: [number, number]; zocalo?: string; porton_marco?: string; porton_w?: number; porton_h?: number;
   /** color y alto de la reja o malla, si no son los de su tipo */ reja_color?: string; reja_h?: number;
 };
-
 export type Datos = Json & { puentes: Edificio[]; casco: Rejilla; entorno: Rejilla; colorCasco?: Uint8Array };
-  const PUENTES = new Set(['9638101TP5093N_part1']);
+
+/** Edificios del Catastro que en realidad son puentes (se dibujan en src/mundo/puente.ts). */
+const PUENTES = new Set(['9638101TP5093N_part1']);
 
 export async function cargarDatos(): Promise<Datos> {
   const base = import.meta.env.BASE_URL;
@@ -71,7 +73,7 @@ export async function cargarDatos(): Promise<Datos> {
   const rejilla = (m: MetaRejilla): Rejilla => ({ ...m, v: new Int16Array(bin, m.offset, m.nx * m.nz) });
   const c = json.terreno.casco, oc = json.terreno.colorCasco;
   return {
-        ...json,
+    ...json,
     edificios: json.edificios.filter((e) => !PUENTES.has(e.id)),
     puentes: json.edificios.filter((e) => PUENTES.has(e.id)),
     casco: rejilla(c), entorno: rejilla(json.terreno.entorno),
