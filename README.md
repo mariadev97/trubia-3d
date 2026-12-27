@@ -6,7 +6,7 @@ Un pueblo de verdad en 3D para pasear desde el navegador, en el ordenador o en e
 abiertos (Catastro, IGN y OpenStreetMap): no hay modelos ni texturas, lo dibuja el código. Tiene día y noche según
 la hora real, farolas, sombras, árboles, tejas, piedra y hierba.
 
-El ejemplo es Pedraza (Segovia), pero la gracia es que pongas el tuyo.
+El pueblo es Trubia (Asturias).
 
 ## Verlo
 
