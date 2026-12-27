@@ -58,7 +58,9 @@ export type TipoTapia = {
   porton?: 'no' | 'madera' | 'verde' | 'gris' | 'arco'; porton_en?: [number, number]; zocalo?: string; porton_marco?: string; porton_w?: number; porton_h?: number;
   /** color y alto de la reja o malla, si no son los de su tipo */ reja_color?: string; reja_h?: number;
 };
-export type Datos = Json & { casco: Rejilla; entorno: Rejilla; colorCasco?: Uint8Array };
+
+export type Datos = Json & { puentes: Edificio[]; casco: Rejilla; entorno: Rejilla; colorCasco?: Uint8Array };
+  const PUENTES = new Set(['9638101TP5093N_part1']);
 
 export async function cargarDatos(): Promise<Datos> {
   const base = import.meta.env.BASE_URL;
@@ -69,7 +71,10 @@ export async function cargarDatos(): Promise<Datos> {
   const rejilla = (m: MetaRejilla): Rejilla => ({ ...m, v: new Int16Array(bin, m.offset, m.nx * m.nz) });
   const c = json.terreno.casco, oc = json.terreno.colorCasco;
   return {
-    ...json, casco: rejilla(c), entorno: rejilla(json.terreno.entorno),
+        ...json,
+    edificios: json.edificios.filter((e) => !PUENTES.has(e.id)),
+    puentes: json.edificios.filter((e) => PUENTES.has(e.id)),
+    casco: rejilla(c), entorno: rejilla(json.terreno.entorno),
     colorCasco: oc !== undefined ? new Uint8Array(bin, oc, c.nx * c.nz * 3) : undefined,
   };
 }

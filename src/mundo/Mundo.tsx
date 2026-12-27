@@ -10,6 +10,7 @@ import { conAparejo, conTerreno, materialMuros } from './aparejo';
 import { mallaEdificios, SALAS, TROZO } from './edificios';
 import { mallaTapias } from './tapias';
 import { mallaUrbano } from './urbano';
+import { dibujarPuentes, registrarPuentes } from './puente';
 import { mallaMobiliario } from './mobiliario';
 import { Jugador } from './Jugador';
 import { Hierba } from './Hierba';
@@ -107,6 +108,7 @@ export async function montarPueblo(datos: Datos, avance: (f: number) => void) {
   };
   situar(datos.origen.lat, datos.origen.lon);
   const suelo = (x: number, z: number) => alturaSuelo(datos, x, z);
+   registrarPuentes(datos);
   const ed = mallaEdificios(datos.edificios, suelo, datos);
   await marca('edificios');
   const tap = mallaTapias(datos, suelo);
@@ -117,6 +119,7 @@ export async function montarPueblo(datos: Datos, avance: (f: number) => void) {
     return [[x - r, z - r, x + r, z - r], [x + r, z - r, x + r, z + r], [x + r, z + r, x - r, z + r], [x - r, z + r, x - r, z - r]];
   });
   const urb = mallaUrbano(datos, suelo);
+    dibujarPuentes(datos, urb.malla, urb.segmentos);
   await marca('urbano');
   const mob = mallaMobiliario(datos, suelo);
   await marca('mobiliario');
