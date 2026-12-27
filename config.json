@@ -1,17 +1,17 @@
 {
-  "nombre": "Pedraza",
-  "sitio": "Segovia",
-  "piedra": 0.8,
+  "nombre": "Trubia",
+  "sitio": "Asturias",
+  "piedra": 0.35,
   "casco": {
-    "sur": 41.1284,
-    "norte": 41.1344,
-    "oeste": -3.8166,
-    "este": -3.8056
+    "sur": 43.34113,
+    "norte": 43.35194,
+    "oeste": -5.97656,
+    "este": -5.96173
   },
   "entorno": {
-    "sur": 41.094,
-    "norte": 41.169,
-    "oeste": -3.861,
-    "este": -3.761
+    "sur": 43.3105,
+    "norte": 43.38257,
+    "oeste": -6.01856,
+    "este": -5.91973
   }
 }

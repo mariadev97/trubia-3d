@@ -899,7 +899,7 @@ def cerramientos(proy, edificios, tap, zonas):
         cx, cz = sum(q[0] for q in r) / len(r), sum(q[1] for q in r) / len(r)
         if any(dentro((cx, cz), z_) for z_ in publicas):
             continue
-        rustica = ref.startswith('50281')
+        rustica = re.match(r'\d{5}[A-Z]\d{8}', ref) is not None
         con_casa = any(b[0] <= x <= b[2] and b[1] <= z <= b[3] and dentro((x, z), r) for x, z in centros)
         if rustica and not con_casa:
             continue
