@@ -588,6 +588,30 @@ def arboles(orto, casco, plantas, bosques, cauces, cespedes=(), recintos=(), cip
         puestos.append([r1(x), r1(z), r1(radio), tipo])
     return puestos
 
+def quitar_falsos(arbs, orto, calles, plantas):
+    """Quita los árboles que caen en una calle y las sombras de las casas, que en la foto aérea
+    parecen árboles: son oscuras y azuladas, y están a menos de 16 m de una pared."""
+    C = 20
+    def rejilla(segs):
+        g = {}
+        for a, b, r in segs:
+            for i in range(int((min(a[0], b[0]) - C) // C), int((max(a[0], b[0]) + C) // C) + 1):
+                for j in range(int((min(a[1], b[1]) - C) // C), int((max(a[1], b[1]) + C) // C) + 1):
+                    g.setdefault((i, j), []).append((a, b, r))
+        return lambda x, z: any(dist_seg((x, z), a, b) < r for a, b, r in g.get((int(x // C), int(z // C)), ()))
+
+    ejes = [(c['ancho'] / 2 + 1.5, [(c['p'][k], c['p'][k + 2]) for k in range(0, len(c['p']), 3)]) for c in calles]
+    en_calle = rejilla([(a, b, r) for r, p in ejes for a, b in zip(p, p[1:])])
+    junto_a_casa = rejilla([(r[i - 1], r[i], 16) for r in plantas for i in range(len(r))])
+    sm = orto.im.resize((orto.w // 6, orto.h // 6), Image.BOX).load()
+
+    def sombra(x, z):
+        u, v = orto.px(x, z)
+        _, g, b = sm[min(int(u / 6), orto.w // 6 - 1), min(int(v / 6), orto.h // 6 - 1)]
+        return b > g + 6
+    return [a for a in arbs if not en_calle(a[0], a[1]) and not (sombra(a[0], a[1]) and junto_a_casa(a[0], a[1]))]
+
+
 def cauces_cerca(cauces, x, z):
     for c in cauces:
         p = c['p']
@@ -667,6 +691,14 @@ def frente_foto(cam, rumbo, partes_, todos):
                 d = dist_seg(cam, (x0, z0), (x1, z1))
                 if d < 40 and (mejor is None or d < mejor[0]):
                     mejor = (d, k, (x0, z0, x1, z1), d, None)
+    if mejor is None:
+        # el GPS de la foto cae dentro de la propia casa: la pared a la calle más cercana a ese punto
+        for k, ring, lados in partes_:
+            for i in lados:
+                a, b = ring[i], ring[(i + 1) % len(ring)]
+                d = dist_seg(cam, a, b)
+                if math.dist(a, b) >= 2 and d < 15 and (mejor is None or d < mejor[0]):
+                    mejor = (d, k, (*a, *b), d, None)
     return mejor and mejor[1:]
 
 
@@ -1167,6 +1199,9 @@ def main():
         return muestrear(casco, x, z) if en_rejilla(casco, x, z) else muestrear(entorno, x, z)
 
     partes = [p for p in edificios_catastro(proy) if p['id'] not in RETOQUES.get('quitar', [])]
+    # edificios que faltan en el Catastro, puestos a mano: {"id", "plantas", "p": [[x, z], …]}
+    partes += [{'id': e['id'], 'ref': e['id'].split('_')[0], 'plantas': e['plantas'], 'sotanos': 0,
+                'uso': 'residencial', 'rings': [[tuple(q) for q in e['p']]]} for e in RETOQUES.get('edificios', [])]
     orto = Orto(os.path.join(RAW, 'orto.jpg'), proy)
     odx, odz, mejora = orto.estimar_desfase([p['rings'][0] for p in partes])
     print(f'Desfase ortofoto→Catastro: dx={odx} m, dz={odz} m (contraste ×{mejora:.2f})')
@@ -1300,6 +1335,7 @@ def main():
     arbs = arboles(orto, casco, [p['rings'][0] for p in partes] + rios, bosques, cauces, cespedes, recintos, cipresales)
     fuera = RETOQUES.get('sin_arboles', [])
     arbs = [a for a in arbs if not any(x0 <= a[0] <= x1 and z0 <= a[1] <= z1 for x0, x1, z0, z1 in fuera)]
+    arbs = quitar_falsos(arbs, orto, calles, [p['rings'][0] for p in partes])
     arbs += RETOQUES.get('arboles', [])
     print(f"Árboles: {len(arbs)} ({sum(a[3] == 3 for a in arbs)} cipreses)")
 
