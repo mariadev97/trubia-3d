@@ -49,6 +49,26 @@ export function mallaMobiliario(d: Datos, suelo: Suelo) {
   (d.mobiliario ?? []).forEach((p, i) => {
     const r = p.r ?? haciaCalle(p.x, p.z), g = suelo(p.x, p.z);
     switch (p.t) {
+      case 'templete': { // quiosco de música: base de piedra, ocho pies de hierro, barandilla y tejado a cuatro aguas
+        const P = marco(p.x, p.z, r, 0), a = 3.2, b = 2.6, y = g + 0.75, H = y + 3.1, V = 0.7;
+        P.caja(m, -a, a, g - 0.4, y, -b, b, '#b8b4aa');
+        for (const s of [-a + 0.15, 0, a - 0.15]) for (const t of [-b + 0.15, b - 0.15]) { const [x, , z] = P.en(s, 0, t); poste(m, x, z, y, H, 0.16, '#3c4a46'); }
+        const lado = (s0: number, t0: number, s1: number, t1: number) => { // barandilla de un lado
+          const L = Math.hypot(s1 - s0, t1 - t0), n = Math.round(L / 0.18);
+          for (let k = 0; k <= n; k++) { const [x, , z] = P.en(s0 + ((s1 - s0) * k) / n, 0, t0 + ((t1 - t0) * k) / n); poste(m, x, z, y, y + 0.95, 0.025, '#2c3836'); }
+          P.caja(m, Math.min(s0, s1) - 0.03, Math.max(s0, s1) + 0.03, y + 0.92, y + 0.98, Math.min(t0, t1) - 0.03, Math.max(t0, t1) + 0.03, '#2c3836');
+        };
+        lado(-a + 0.15, -b + 0.15, a - 0.15, -b + 0.15); lado(-a + 0.15, b - 0.15, a - 0.15, b - 0.15); lado(a - 0.15, -b + 0.15, a - 0.15, b - 0.15);
+        P.caja(m, -a, a, H - 0.2, H, -b, b, '#5a4a3a');
+        const e = [P.en(-a - V, H - 0.1, -b - V), P.en(a + V, H - 0.1, -b - V), P.en(a + V, H - 0.1, b + V), P.en(-a - V, H - 0.1, b + V)] as [number, number, number][];
+        const c1 = P.en(-0.7, H + 1.7, 0) as [number, number, number], c2 = P.en(0.7, H + 1.7, 0) as [number, number, number], teja = '#a8583c';
+        const fuera = (s: number, t: number): [number, number, number] => { const o = P.en(0, 0, 0), q = P.en(s, 0, t); return [q[0] - o[0], 1.5, q[2] - o[2]]; };
+        m.quad(e[0], e[1], c2, c1, teja, fuera(0, -1)); m.quad(e[2], e[3], c1, c2, teja, fuera(0, 1));
+        m.quad(e[1], e[2], c2, c2, teja, fuera(1, 0)); m.quad(e[3], e[0], c1, c1, teja, fuera(-1, 0));
+        m.quad(e[0], e[1], e[2], e[3], '#5a4a3a', [0, -1, 0]);
+        choca(P, -a, a, -b, b);
+        break;
+      }
       case 'farola_pared': { // farol de brazo de forja, como los que se ponen solos
         farolForja(m, marco(p.x, p.z, r, 0), 0, g + 3.7);
         break;

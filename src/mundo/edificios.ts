@@ -257,14 +257,14 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     const base = e.h0 - 1.5;
     const ale = e.h1 + alero(e);
     const al = f.al ?? (f.m === 'b' || nave ? '' : rnd('al') < (f.m === 'r' ? 0.45 : 0.25) ? 'ladrillo' : rnd('al') > 0.65 ? 'madera' : '');
-    const vuelo = nave ? 0.25 : al === 'madera' ? 0.62 : al === 'ladrillo' ? 0.32 : VUELO;
+    const vuelo = f.tp ? 0.12 : nave ? 0.25 : al === 'madera' ? 0.62 : al === 'ladrillo' ? 0.32 : VUELO;
     const k = cumbrera(ext);
     const pendienteTejado = nave ? 0.2 : 0.32;
-    const sube = Math.min(k.semi * pendienteTejado, nave ? 2.5 : 3.2);
+    const sube = f.tp ? 0.02 : Math.min(k.semi * pendienteTejado, nave ? 2.5 : 3.2);
     const dist = (x: number, z: number) => x * k.tx + z * k.tz - k.centro;
     const alto = (x: number, z: number) => ale + sube * (1 - Math.abs(dist(x, z)) / k.semi);
 
-    tejado(e.color, t, nave, cTeja);
+    if (f.tp) cTeja.set(f.tp); else tejado(e.color, t, nave, cTeja); // `tp`: azotea plana de ese color
     matiz(f.c, rnd('f'), 0.03, cFach);
     if (ruina) cFach.lerp(new Color('#7a6a56'), 0.35);
     else if (f.e === 'mal') cFach.multiplyScalar(0.9);
@@ -427,7 +427,7 @@ export function mallaEdificios(eds: Edificio[], suelo: (x: number, z: number) =>
     const todos = [...contorno, ...agujeros.flat()];
     // despiece de la teja (o la chapa gris de las naves): u a lo largo de la cumbrera, v desde ella
     cTeja.getHSL(hsl);
-    const cubierta = nave && hsl.s < 0.12 ? CHAPA : TEJA_T, lado0 = rnd('teja') * 3;
+    const cubierta = f.tp || (nave && hsl.s < 0.12) ? CHAPA : TEJA_T, lado0 = rnd('teja') * 3;
     m.aspecto = (v) => [v[2] * k.tx - v[0] * k.tz + lado0, Math.abs(dist(v[0], v[2])), cubierta, 1];
     for (const [i0, i1, i2] of ShapeUtils.triangulateShape(contorno, agujeros)) {
       const tri = [todos[i0], todos[i1], todos[i2]];
@@ -484,6 +484,7 @@ function fachada(m: Malla, P: Pared, c: Ctx, principal: boolean, nave: boolean, 
     if ((cerca(P.x, P.z, x0, z0) && cerca(ex, ez, x1, z1)) || (cerca(P.x, P.z, x1, z1) && cerca(ex, ez, x0, z0))) {
       // la composición se escribe mirando la pared de frente, de izquierda a derecha
       compuesta(m, P, c, o.h, g);
+      if (f.co && f.cd) corredor(m, P, c);
       return;
     }
   }
@@ -605,6 +606,13 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
         const bw = medida(i, Math.min(0.95, w));
         ventana(m, P, s, y + 0.1, y + 2.1 * fk, bw, c, { persiana: true, alfeizar: true });
         antepecho(m, P, s, bw, y + 0.1);
+      } else if (t === 'C' && hq >= 2.3) { // balcón de cajón: peto macizo del color `mc` y puerta de cristal detrás
+        const w2 = medida(i, 2), col = f.mc ?? ENCALADO;
+        ocupa(s - w2 / 2, s + w2 / 2, y - 0.2, y + 2.3);
+        ventana(m, P, s, y + 0.05, y + 2.1, w2 - 0.5, c, { persiana: false, alfeizar: false });
+        P.caja(m, s - w2 / 2, s + w2 / 2, y - 0.12, y, 0, 1.0, '#6a6c70');
+        P.caja(m, s - w2 / 2, s + w2 / 2, y - 0.12, y + 1.0, 0.94, 1.02, col);
+        for (const q of [s - w2 / 2, s + w2 / 2 - 0.07]) P.caja(m, q, q + 0.07, y - 0.12, y + 1.0, 0, 1.0, col);
       } else if (t === 'M' && hq >= 2.3) mirador_(m, P, s, y, c, medida(i, 1.8));
       else if (t === 'v') ventana(m, P, s, y + 0.9 * fk, y + 1.5 * fk, medida(i, Math.min(0.6, w)), c, { persiana: false, alfeizar: false });
       else if (t !== '_') ventana(m, P, s, y + 0.75 * fk, y + 2.05 * fk, medida(i, Math.min(0.85, w)), c, { reja: t === 'R', persiana: true, alfeizar: true });

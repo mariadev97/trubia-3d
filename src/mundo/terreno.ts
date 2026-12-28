@@ -98,7 +98,8 @@ export function mallaCasco(d: Datos, salas: [number, number][][] = []): Malla {
       for (const k of ks) { rr += oc[k * 3]; gg += oc[k * 3 + 1]; bb += oc[k * 3 + 2]; }
       foto.setRGB(rr / ks.length / 255, gg / ks.length / 255, bb / ks.length / 255, SRGBColorSpace);
       foto.getHSL(hsl);
-      if (q?.t !== 'agua' && hsl.s > 0.08 && hsl.h > 0.25 && hsl.h < 0.7) hsl.h = 0.27; // la foto tira a azul: verde de prado
+      if (q?.t === 'plaza' || q?.t === 'aparcamiento') { hsl.s *= 0.15; hsl.l = Math.max(hsl.l, 0.3); } // pavimento: ni verde ni negro donde había sombra
+      else if (q?.t !== 'agua' && hsl.s > 0.08 && hsl.h > 0.25 && hsl.h < 0.7) hsl.h = 0.27; // la foto tira a azul: verde de prado
       foto.setHSL(hsl.h, Math.min(1, hsl.s * 1.35), hsl.l * 0.97); // un punto más vivo que la foto
       if (q?.t === 'cultivo') {
         // La ortofoto es de verano (todo segado), pero lo normal es verlos sembrados de trigo o

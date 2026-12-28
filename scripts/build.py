@@ -1167,6 +1167,8 @@ def edificios_osm(osm, proy, partes):
             if any(c[0] <= bx1 and bx0 <= c[2] and c[1] <= bz1 and bz0 <= c[3] and se_solapan(ring, c[4])
                    for c in cajas):
                 continue
+            if f"osm:{e['type']}/{e['id']}" in RETOQUES.get('quitar', []):
+                continue
             niv = t.get('building:levels', '')
             extra.append({
                 'id': f"osm:{e['type']}/{e['id']}" + (f'.{k}' if k else ''),
@@ -1340,6 +1342,9 @@ def main():
     fuera = RETOQUES.get('sin_arboles', [])
     arbs = [a for a in arbs if not any(x0 <= a[0] <= x1 and z0 <= a[1] <= z1 for x0, x1, z0, z1 in fuera)]
     arbs = quitar_falsos(arbs, orto, calles, [p['rings'][0] for p in partes])
+    # sitios despejados a mano (parques, plazas): fuera los árboles que puso la foto
+    for z_ in RETOQUES.get('despejar', []):
+        arbs = [a for a in arbs if not dentro((a[0], a[1]), z_)]
     arbs += RETOQUES.get('arboles', [])
     print(f"Árboles: {len(arbs)} ({sum(a[3] == 3 for a in arbs)} cipreses)")
 

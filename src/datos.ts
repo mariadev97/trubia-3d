@@ -24,7 +24,7 @@ export type Fachada = {
   /** color de las persianas, de la faja entre pisos y de la planta baja, si son distintos */ pr?: string; im?: string; cb?: string;
   /** color de la puerta y del portón, si no son como las ventanas */ kp?: string; kg?: string;
   /** color del mirador, si no es blanco */ mc?: string;
-  /** corredor a lo largo de la fachada principal y su color; franja vertical alrededor de las puertas */ co?: 'madera' | 'hormigon'; cc?: string; fj?: string;
+  /** corredor a lo largo de la fachada principal y su color; franja vertical alrededor de las puertas */ co?: 'madera' | 'hormigon'; cc?: string; /** 1: corredor también en las paredes de `otras` */ cd?: number; fj?: string; /** azotea plana, de este color */ tp?: string;
   /** composición de otras paredes que no son la principal */ otras?: { frente: number[]; h: string }[];
 };
 export type Calle = { id: number; tipo: string; nombre?: string; ancho: number; firme?: string; p: number[] };
