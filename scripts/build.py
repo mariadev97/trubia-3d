@@ -1322,6 +1322,9 @@ def main():
             pois.append({'nombre': nombre, 'tipo': clase, 'x': r1(pos[0]),
                          'y': r1(altura(*pos)), 'z': r1(pos[1]), 'osm': f"{e['type']}/{e['id']}"})
 
+    # zonas puestas a mano: {"tipo": "aparcamiento", "p": [[x, z], …]} (los tipos, en zona_de)
+    for z_ in RETOQUES.get('zonas', []):
+        zonas.append({'id': 0, 'tipo': z_['tipo'], 'p': plano(orientar([tuple(q) for q in z_['p']], True))})
     for nombre, clase, x, z in RETOQUES.get('sitios', []):
         pois.append({'nombre': nombre, 'tipo': clase, 'x': r1(x), 'y': r1(altura(x, z)), 'z': r1(z)})
 

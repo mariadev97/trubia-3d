@@ -476,7 +476,7 @@ function fachada(m: Malla, P: Pared, c: Ctx, principal: boolean, nave: boolean, 
   const piso = (k: number) => e.h1 + BAJA + (k - 1) * PLANTA;
 
   if (f.pu === 'ciega') return; // pared ciega (scripts/calle.json)
-  if (principal && f.h) { compuesta(m, P, c, f.h, g); return; }
+  if (principal && f.h) { compuesta(m, P, c, f.h, g); if (f.co) corredor(m, P, c); return; }
   // Otras paredes con su composición (scripts/calle.json, `otras`: [{frente, h}])
   for (const o of f.otras ?? []) {
     const [x0, z0, x1, z1] = o.frente, [ex, , ez] = P.en(L, 0, 0);
@@ -574,6 +574,8 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
         fila.forEach((t, i) => { const s = sx(i); if (t === 'v' && ale - 0.9 > g(s) + 2.9) ventana(m, P, s, ale - 1.0, ale - 0.45, medida(i, 0.55), c, { persiana: false, alfeizar: false }); });
       return;
     }
+    // franja vertical de color alrededor de cada puerta, de abajo arriba (`fj` en la ficha)
+    if (k === 0 && f.fj) fila.forEach((t, i) => { if (t === 'P') { const s = sx(i); P.plano(m, Math.max(0, s - 0.95), Math.min(L, s + 0.95), g(s), ale - 0.05, 0.012, f.fj!); } });
     const balcones: number[] = [];
     let unido: number | null = null; // extremo del balcón corrido que viene de la izquierda
     fila.forEach((t, i) => {
@@ -592,6 +594,7 @@ function compuesta(m: Malla, P: Pared, c: Ctx, h: string, g: (s: number) => numb
       }
       const y = yB + (k - 1) * hq;
       if (t === 'T' && hq >= 2.3) galeria(m, P, y, hq, c);
+      else if (t === 'P') ventana(m, P, s, y + 0.02, y + 2.1 * fk, medida(i, 0.9), c, { persiana: false, alfeizar: false }); // puerta a un corredor
       else if (t === 'B' && hq >= 2.3) {
         const bw = medida(i, Math.min(0.95, w));
         ventana(m, P, s, y + 0.02, y + 2.1 * fk, bw, c, { persiana: true, alfeizar: false });
@@ -848,6 +851,29 @@ function antepecho(m: Malla, P: Pared, s: number, w: number, y: number) {
 }
 
 /** Galería (`T`): balcón volado de lado a lado sobre viguetas de madera, con su puerta y su ventana. */
+/**
+ * Corredor: el balcón corrido que ocupa toda la fachada en el primer piso, con su tejadillo (`co` en
+ * la ficha). 'madera': postes, barandilla y tornapuntas del color `cc`; 'hormigon': losa con peto y barras.
+ */
+function corredor(m: Malla, P: Pared, c: Ctx) {
+  const { e, f, ale } = c, madera = f.co === 'madera', col = f.cc ?? (madera ? '#2f7a55' : '#d8c8a8');
+  const y = e.h1 + BAJA - 0.05, d = 1.2, a = 0, b = P.L, H = 1.0, hierro = madera ? '#5a3a30' : FORJA, techo = ale - 0.3;
+  P.caja(m, a, b, y - 0.16, y, 0, d, madera ? '#4a3a30' : '#a8a196'); // suelo
+  P.caja(m, a, b, y - (madera ? 0.24 : 0.2), y + (madera ? 0.06 : 0.35), d - 0.08, d + 0.03, col); // canto o peto
+  P.caja(m, a, b, techo - 0.1, techo, 0, d + 0.2, madera ? '#6a4638' : '#9a958c'); // tejadillo
+  if (madera) {
+    for (let x = a + 0.06; x < b; x += (b - a - 0.12) / Math.round(b / 2.6) - 1e-6) {
+      P.caja(m, x - 0.06, x + 0.06, y, techo - 0.1, d - 0.1, d + 0.02, col, false); // postes
+      for (let k = 0; k < 9; k++) P.caja(m, x - 0.05, x + 0.05, y - 1.05 + k * 0.1, y - 0.88 + k * 0.1, k * 0.11, 0.16 + k * 0.11, '#5a332c'); // tornapuntas
+    }
+    P.caja(m, a, b, y + H - 0.05, y + H, d - 0.07, d - 0.01, hierro);
+    for (let x = a + 0.1; x <= b; x += 0.14) P.plano(m, x - 0.01, x + 0.01, y, y + H, d - 0.03, hierro);
+  } else {
+    for (const yy of [0.55, 0.78, 1.02]) P.caja(m, a, b, y + yy - 0.02, y + yy + 0.02, d - 0.05, d - 0.01, hierro);
+    for (let x = a + 0.05; x <= b; x += 1.4) P.caja(m, x - 0.02, x + 0.02, y + 0.3, y + 1.02, d - 0.05, d - 0.01, hierro);
+  }
+}
+
 function galeria(m: Malla, P: Pared, y: number, hq: number, c: Ctx) {
   const v = 0.95, a = 0.05, b = P.L - 0.05, d = v - 0.05, H = 1.0, viga = '#5a3322';
   ocupa(0, P.L, y - 0.3, y + 2.3);
